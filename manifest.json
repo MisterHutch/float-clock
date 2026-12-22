@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.misterhutch.float-clock",
+  "name": "Float Clock",
+  "version": "1.1.1",
+  "author": "MisterHutch",
+  "license": "MIT",
+  "description": "A resizable desktop clock with three digital styles, an analog face and an optional date. Follows your Omarchy theme and remembers your settings.",
+  "kinds": ["panel"],
+  "keepLoaded": true,
+  "entryPoints": { "panel": "Panel.qml" }
+}
