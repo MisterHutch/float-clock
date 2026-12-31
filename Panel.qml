@@ -29,13 +29,28 @@ Item {
   property bool wantOpen: false
   property bool restored: false
 
+  readonly property string statePath: Quickshell.env("HOME") + "/.local/state/float-clock.json"
+  readonly property int maxStateBytes: 4096
+
+  // Read at most one byte past the limit, so an oversized file is detected
+  // without ever being loaded into the shell. Oversized means defaults.
+  Process {
+    id: stateReader
+    running: true
+    command: ["timeout", "2", "head", "-c", String(root.maxStateBytes + 1), "--", root.statePath]
+    stdout: StdioCollector {
+      onStreamFinished: root.applyState(data.byteLength > root.maxStateBytes ? "{}" : text)
+    }
+  }
+
+  // Only writes. preload is off and text() is never called, because FileView
+  // has no size limit when it reads.
   FileView {
     id: stateFile
-    path: Quickshell.env("HOME") + "/.local/state/float-clock.json"
+    path: root.statePath
+    preload: false
     atomicWrites: true
     printErrors: false
-    onLoaded: root.applyState(text())
-    onLoadFailed: root.applyState("{}")
   }
 
   function applyState(raw) {
